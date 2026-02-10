@@ -34,7 +34,7 @@ class EmployeeStatusChart extends StatelessWidget {
         .toList();
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      padding: EdgeInsets.all(isMobile ? 12 : 20),
       decoration: BoxDecoration(
         color: theme.surface,
         borderRadius: BorderRadius.circular(12),
@@ -51,18 +51,28 @@ class EmployeeStatusChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Título
-          Text(
-            'Distribución de Estados',
-            style: GoogleFonts.inter(
-              fontSize: isMobile ? 16 : 18,
-              fontWeight: FontWeight.w600,
-              color: theme.textPrimary,
-            ),
+          Row(
+            children: [
+              Icon(
+                Icons.pie_chart,
+                color: theme.accent,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Distribución de Estados',
+                style: GoogleFonts.inter(
+                  fontSize: isMobile ? 14 : 16,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textPrimary,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           // Gráfico
           SizedBox(
-            height: isMobile ? 250 : 300,
+            height: isMobile ? 220 : 250,
             child: SfCircularChart(
               tooltipBehavior: TooltipBehavior(
                 enable: true,
@@ -90,7 +100,7 @@ class EmployeeStatusChart extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           // Leyenda detallada
           GridView.count(
             crossAxisCount: isMobile ? 2 : 3,

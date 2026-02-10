@@ -57,13 +57,13 @@ class KPICards extends StatelessWidget {
       padding: EdgeInsets.all(isMobile ? 16 : 24),
       child: GridView.count(
         crossAxisCount: isMobile
-            ? 1
+            ? 2
             : isTablet
-                ? 2
-                : 3,
-        crossAxisSpacing: isMobile ? 0 : 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 1.2,
+                ? 3
+                : 6,
+        crossAxisSpacing: isMobile ? 12 : 16,
+        mainAxisSpacing: isMobile ? 12 : 16,
+        childAspectRatio: isMobile ? 1.1 : 1.3,
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         children: [

@@ -49,7 +49,7 @@ class AttendanceChart extends StatelessWidget {
         .toList();
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      padding: EdgeInsets.all(isMobile ? 12 : 20),
       decoration: BoxDecoration(
         color: theme.surface,
         borderRadius: BorderRadius.circular(12),
@@ -66,18 +66,38 @@ class AttendanceChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Título
-          Text(
-            'Tendencia de Asistencia (últimos 30 días)',
-            style: GoogleFonts.inter(
-              fontSize: isMobile ? 16 : 18,
-              fontWeight: FontWeight.w600,
-              color: theme.textPrimary,
-            ),
+          Row(
+            children: [
+              Icon(
+                Icons.trending_up,
+                color: theme.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Tendencia de Asistencia',
+                  style: GoogleFonts.inter(
+                    fontSize: isMobile ? 14 : 16,
+                    fontWeight: FontWeight.w600,
+                    color: theme.textPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                'Últimos 30 días',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w400,
+                  color: theme.textSecondary,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           // Gráfico
           SizedBox(
-            height: isMobile ? 250 : 300,
+            height: isMobile ? 200 : 240,
             child: SfCartesianChart(
               plotAreaBorderWidth: 0,
               primaryXAxis: DateTimeAxis(
@@ -124,7 +144,7 @@ class AttendanceChart extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           // Leyenda
           Row(
             children: [

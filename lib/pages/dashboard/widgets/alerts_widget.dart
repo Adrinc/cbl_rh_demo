@@ -48,7 +48,7 @@ class AlertsWidget extends StatelessWidget {
     ];
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      padding: EdgeInsets.all(isMobile ? 12 : 20),
       decoration: BoxDecoration(
         color: theme.surface,
         borderRadius: BorderRadius.circular(12),
@@ -70,13 +70,13 @@ class AlertsWidget extends StatelessWidget {
               Icon(
                 Icons.notifications_active,
                 color: theme.primary,
-                size: 22,
+                size: 20,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Text(
                 'Alertas y Eventos',
                 style: GoogleFonts.inter(
-                  fontSize: isMobile ? 16 : 18,
+                  fontSize: isMobile ? 14 : 16,
                   fontWeight: FontWeight.w600,
                   color: theme.textPrimary,
                 ),
@@ -100,7 +100,7 @@ class AlertsWidget extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           // Alertas lista
           ListView.separated(
             shrinkWrap: true,

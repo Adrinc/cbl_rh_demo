@@ -98,7 +98,9 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
           children: [
             PageHeader(
               titulo: 'Gestión de Empleados',
-              subtitulo: 'Administración completa de personal',
+              subtitulo: empleadoProvider.isLoading
+                  ? 'Cargando...'
+                  : 'Administración completa de personal',
               breadcrumbs: const ['Inicio', 'Empleados'],
               accionExtra: ElevatedButton.icon(
                 onPressed: () {
@@ -254,60 +256,134 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                 ],
               ),
             ),
-            // Contador
+            // Contador con indicador de filtros
             Padding(
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
-              child: Text(
-                'Total: ${filteredEmpleados.length} empleado(s)',
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: theme.textSecondary,
-                ),
+              child: Row(
+                children: [
+                  Text(
+                    'Total: ${filteredEmpleados.length} empleado(s)',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                  if (estadoFiltro != null ||
+                      areaFiltro != null ||
+                      searchController.text.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: theme.primary.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                        border:
+                            Border.all(color: theme.primary.withOpacity(0.3)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.filter_alt,
+                              size: 12, color: theme.primary),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Filtros activos',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: theme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (filteredEmpleados.length !=
+                      empleadoProvider.empleados.length) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      'de ${empleadoProvider.empleados.length}',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: theme.textDisabled,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: 16),
             // Contenido: PlutoGrid o Cards
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
-              child: isMobile
-                  ? ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filteredEmpleados.length,
-                      itemBuilder: (context, index) => EmpleadoMobileCard(
-                        empleado: filteredEmpleados[index],
-                        onRefresh: () => setState(() {}),
+            if (empleadoProvider.isLoading)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 60),
+                  child: Column(
+                    children: [
+                      CircularProgressIndicator(color: theme.primary),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Cargando empleados...',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: theme.textSecondary,
+                        ),
                       ),
-                    )
-                  : filteredEmpleados.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 40),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.person_off,
-                                  size: 64,
-                                  color: theme.textDisabled,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'No se encontraron empleados',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: theme.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : EmpleadoPlutoGrid(
+                    ],
+                  ),
+                ),
+              )
+            else
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
+                child: isMobile
+                    ? ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: filteredEmpleados.length,
+                        itemBuilder: (context, index) => EmpleadoMobileCard(
+                          empleado: filteredEmpleados[index],
                           onRefresh: () => setState(() {}),
                         ),
-            ),
+                      )
+                    : filteredEmpleados.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.person_off,
+                                    size: 64,
+                                    color: theme.textDisabled,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'No se encontraron empleados',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      color: theme.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : SizedBox(
+                            height: MediaQuery.of(context).size.height - 400,
+                            child: EmpleadoPlutoGrid(
+                              key: ValueKey(
+                                  '${estadoFiltro}_${areaFiltro}_${searchController.text}'),
+                              empleados: filteredEmpleados,
+                              onRefresh: () => setState(() {}),
+                            ),
+                          ),
+              ),
             SizedBox(height: isMobile ? 24 : 40),
           ],
         ),

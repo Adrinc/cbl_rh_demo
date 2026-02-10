@@ -12,10 +12,12 @@ import 'empleado_form.dart';
 /// Tabla PlutoGrid para visualizar y gestionar empleados (desktop)
 class EmpleadoPlutoGrid extends StatefulWidget {
   final VoidCallback? onRefresh;
+  final List<Empleado> empleados;
 
   const EmpleadoPlutoGrid({
     super.key,
     this.onRefresh,
+    required this.empleados,
   });
 
   @override
@@ -35,11 +37,10 @@ class _EmpleadoPlutoGridState extends State<EmpleadoPlutoGrid> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<AppTheme>()!;
-    final empleadoProvider = context.watch<EmpleadoProvider>();
-    final empleados = empleadoProvider.empleados;
+    final empleadoProvider = context.read<EmpleadoProvider>();
 
     // Convertir a rows para PlutoGrid
-    final rows = empleados.map((emp) {
+    final rows = widget.empleados.map((emp) {
       return PlutoRow(
         cells: {
           'id': PlutoCell(value: emp.id),
@@ -148,8 +149,8 @@ class _EmpleadoPlutoGridState extends State<EmpleadoPlutoGrid> {
               enableColumnDrag: false,
               renderer: (rendererContext) {
                 final empleadoId = rendererContext.cell.value as String;
-                final empleado = empleadoProvider.empleados
-                    .firstWhere((e) => e.id == empleadoId);
+                final empleado =
+                    widget.empleados.firstWhere((e) => e.id == empleadoId);
 
                 return Center(
                   child: Row(
@@ -252,6 +253,10 @@ class _EmpleadoPlutoGridState extends State<EmpleadoPlutoGrid> {
               activatedBorderColor: theme.primary,
               activatedColor: theme.primary.withOpacity(0.1),
               rowHeight: 60,
+            ),
+            scrollbar: PlutoGridScrollbarConfig(
+              scrollbarThickness: 8,
+              scrollbarThicknessWhileDragging: 10,
             ),
           ),
           createFooter: (stateManager) {

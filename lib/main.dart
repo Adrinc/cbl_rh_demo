@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_strategy/url_strategy.dart';
@@ -31,16 +32,32 @@ void main() async {
   final themeProvider = ThemeProvider();
   await themeProvider.initialize();
 
+  // Inicializar providers con datos mock
+  final empleadoProvider = EmpleadoProvider();
+  final asistenciaProvider = AsistenciaProvider();
+  final evaluacionProvider = EvaluacionProvider();
+  final vacanteProvider = VacanteProvider();
+  final nominaProvider = NominaProvider();
+
+  // Cargar datos iniciales
+  await Future.wait([
+    empleadoProvider.initialize(),
+    asistenciaProvider.initialize(),
+    evaluacionProvider.initialize(),
+    vacanteProvider.initialize(),
+    nominaProvider.initialize(),
+  ]);
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
-        ChangeNotifierProvider(create: (_) => EmpleadoProvider()),
-        ChangeNotifierProvider(create: (_) => AsistenciaProvider()),
-        ChangeNotifierProvider(create: (_) => EvaluacionProvider()),
-        ChangeNotifierProvider(create: (_) => VacanteProvider()),
-        ChangeNotifierProvider(create: (_) => NominaProvider()),
+        ChangeNotifierProvider.value(value: empleadoProvider),
+        ChangeNotifierProvider.value(value: asistenciaProvider),
+        ChangeNotifierProvider.value(value: evaluacionProvider),
+        ChangeNotifierProvider.value(value: vacanteProvider),
+        ChangeNotifierProvider.value(value: nominaProvider),
       ],
       child: const MyApp(),
     ),
@@ -79,11 +96,15 @@ class MyApp extends StatelessWidget {
         textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
       ),
       themeMode: themeProvider.themeMode,
-      // Locale
-      locale: const Locale('es', 'MX'),
+      // Locale y delegates de localización
+      locale: const Locale('es'),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       supportedLocales: const [
-        Locale('es', 'MX'),
-        Locale('es', 'ES'),
+        Locale('es', ''),
       ],
     );
   }

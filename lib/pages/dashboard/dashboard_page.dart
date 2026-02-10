@@ -44,29 +44,38 @@ class DashboardPage extends StatelessWidget {
                 horizontal: isMobile ? 16 : 24,
                 vertical: 8,
               ),
-              child: isMobile || isTablet
+              child: isMobile
                   ? Column(
                       children: [
                         const AttendanceChart(),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
                         const EmployeeStatusChart(),
                       ],
                     )
-                  : Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: const AttendanceChart(),
+                  : isTablet
+                      ? Column(
+                          children: [
+                            const AttendanceChart(),
+                            const SizedBox(height: 16),
+                            const EmployeeStatusChart(),
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: const AttendanceChart(),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              flex: 1,
+                              child: const EmployeeStatusChart(),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 24),
-                        Expanded(
-                          flex: 1,
-                          child: const EmployeeStatusChart(),
-                        ),
-                      ],
-                    ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             // Alerts
             Padding(
               padding: EdgeInsets.symmetric(
