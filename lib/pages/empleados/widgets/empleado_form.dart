@@ -267,7 +267,7 @@ class _EmpleadoFormState extends State<EmpleadoForm> {
 
                         const id =
                             'emp_new'; // Simulado - en producción sería UUID
-                        const fechaIngreso = DateTime(2026, 2, 10);
+                        final fechaIngreso = DateTime(2026, 2, 10);
 
                         final nuevoEmpleado = Empleado(
                           id: widget.empleado?.id ?? id,

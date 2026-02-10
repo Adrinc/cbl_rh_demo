@@ -104,7 +104,8 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
               widget.onDateSelected?.call(selectedDay);
             },
             eventLoader: (day) {
-              final asistencia = asistenciaProvider.obtenerAsistenciaPorFecha(
+              final asistencia =
+                  asistenciaProvider.getAsistenciaByEmpleadoAndFecha(
                 widget.empleadoId,
                 day,
               );
@@ -175,14 +176,6 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
                 color: theme.error,
               ),
             ),
-            // Renderizador de eventos
-            eventLoader: (day) {
-              final asistencia = asistenciaProvider.obtenerAsistenciaPorFecha(
-                widget.empleadoId,
-                day,
-              );
-              return asistencia != null ? [asistencia] : [];
-            },
             calendarBuilders: CalendarBuilders(
               markerBuilder: (context, day, events) {
                 if (events.isEmpty) return const SizedBox();

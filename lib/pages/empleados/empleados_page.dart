@@ -167,7 +167,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                             'Estado',
                             estadoFiltro,
                             estados
-                                .map((e) => DropdownMenuItem(
+                                .map((e) => DropdownMenuItem<String>(
                                       value: e,
                                       child: Text(
                                         e[0].toUpperCase() + e.substring(1),
@@ -184,7 +184,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                             'Área',
                             areaFiltro,
                             areas
-                                .map((a) => DropdownMenuItem(
+                                .map((a) => DropdownMenuItem<String>(
                                       value: a,
                                       child: Text(a),
                                     ))
@@ -223,7 +223,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                               'Estado',
                               estadoFiltro,
                               estados
-                                  .map((e) => DropdownMenuItem(
+                                  .map((e) => DropdownMenuItem<String>(
                                         value: e,
                                         child: Text(e),
                                       ))
@@ -239,7 +239,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                               'Área',
                               areaFiltro,
                               areas
-                                  .map((a) => DropdownMenuItem(
+                                  .map((a) => DropdownMenuItem<String>(
                                         value: a,
                                         child: Text(a,
                                             overflow: TextOverflow.ellipsis),
@@ -319,7 +319,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
     AppTheme theme,
     String label,
     String? value,
-    List<DropdownMenuItem> items,
+    List<DropdownMenuItem<String>> items,
     Function(String?) onChanged,
   ) {
     return DropdownButtonFormField<String>(
@@ -334,7 +334,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       items: [
-        DropdownMenuItem(
+        DropdownMenuItem<String>(
           value: null,
           child: Text('Todos los $label'),
         ),

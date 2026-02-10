@@ -61,6 +61,11 @@ class NominaProvider extends ChangeNotifier {
     }
   }
 
+  /// Alias para obtener nómina por periodo (compatibilidad)
+  Nomina? obtenerNominaPorPeriodo(DateTime periodo) {
+    return getNominaByPeriodo(periodo);
+  }
+
   /// Obtiene nóminas por estado
   List<Nomina> getNominasByEstado(String estado) {
     return _nominas.where((n) => n.estado == estado).toList();

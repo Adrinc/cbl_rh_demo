@@ -83,7 +83,7 @@ class VacanteCard extends StatelessWidget {
         ],
       ),
       margin: const EdgeInsets.only(bottom: 16),
-      overflow: Overflow.hidden,
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

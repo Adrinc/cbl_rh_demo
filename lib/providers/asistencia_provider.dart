@@ -44,6 +44,16 @@ class AsistenciaProvider extends ChangeNotifier {
     return _asistencias.where((a) => a.empleadoId == empleadoId).toList();
   }
 
+  /// Alias para obtener todas las asistencias (compatibilidad)
+  List<Asistencia> obtenerAsistencias() {
+    return asistencias;
+  }
+
+  /// Alias para obtener asistencias de un empleado (compatibilidad)
+  List<Asistencia> obtenerAsistenciasEmpleado(String empleadoId) {
+    return getAsistenciasByEmpleadoId(empleadoId);
+  }
+
   /// Obtiene asistencias de un empleado en un rango de fechas
   List<Asistencia> getAsistenciasByEmpleadoAndDateRange(
     String empleadoId,

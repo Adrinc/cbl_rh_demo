@@ -127,7 +127,9 @@ class _CompetenciasEditorState extends State<CompetenciasEditor> {
                       return GestureDetector(
                         onTap: () => _actualizarCalificacion(
                           competencia,
-                          estaCalificada && calificacion == estrella ? 0 : estrella,
+                          estaCalificada && calificacion == estrella
+                              ? 0
+                              : estrella,
                         ),
                         child: Container(
                           decoration: BoxDecoration(
@@ -138,9 +140,7 @@ class _CompetenciasEditorState extends State<CompetenciasEditor> {
                           ),
                           padding: const EdgeInsets.all(6),
                           child: Icon(
-                            estaCalificada
-                                ? Icons.star
-                                : Icons.star_outline,
+                            estaCalificada ? Icons.star : Icons.star_outline,
                             color: estaCalificada ? theme.accent : theme.border,
                             size: 24,
                           ),
@@ -178,7 +178,7 @@ class _CompetenciasEditorState extends State<CompetenciasEditor> {
                       child: Divider(color: theme.border, height: 1),
                     ),
                 ],
-              );
+              ),
             );
           }).toList(),
         ],

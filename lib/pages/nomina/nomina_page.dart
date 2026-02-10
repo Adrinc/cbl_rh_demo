@@ -29,15 +29,15 @@ class _NominaPageState extends State<NominaPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<AppTheme>()!;
-    final isMobile = MediaQuery.of(context).size.width < kMobileSize;
+    final isMobile = MediaQuery.of(context).size.width < mobileSize;
 
     return SingleChildScrollView(
       child: Column(
         children: [
           // Header
           const PageHeader(
-            title: 'Nómina y Pagos',
-            subtitle: 'Gestión de nómina y procesamiento de pagos',
+            titulo: 'Nómina y Pagos',
+            subtitulo: 'Gestión de nómina y procesamiento de pagos',
           ),
           // Contenido principal
           Padding(

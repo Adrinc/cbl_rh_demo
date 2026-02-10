@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../widgets/header/page_header.dart';
 import '../../theme/theme.dart';
 import '../../providers/empleado_provider.dart';
-import '../../providers/asistencia_provider.dart';
 import 'widgets/attendance_calendar.dart';
 import 'widgets/attendance_summary.dart';
 import 'widgets/attendance_form.dart';
@@ -39,10 +38,12 @@ class _AsistenciaPageState extends State<AsistenciaPage> {
       });
     }
 
-    final empleadoActual = empleados.firstWhere(
-      (e) => e.id == empleadoSeleccionado,
-      orElse: () => empleados.isNotEmpty ? empleados.first : null,
-    );
+    final empleadoActual = empleados.isNotEmpty
+        ? empleados.firstWhere(
+            (e) => e.id == empleadoSeleccionado,
+            orElse: () => empleados.first,
+          )
+        : null;
 
     return Scaffold(
       backgroundColor: theme.background,

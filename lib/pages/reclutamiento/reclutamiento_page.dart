@@ -109,7 +109,7 @@ class _ReclutamientoPageState extends State<ReclutamientoPage> {
                             'Estado',
                             estadoFiltro,
                             ['todas', ...estados]
-                                .map((e) => DropdownMenuItem(
+                                .map((e) => DropdownMenuItem<String>(
                                       value: e,
                                       child: Text(
                                         e == 'todas'
@@ -129,7 +129,7 @@ class _ReclutamientoPageState extends State<ReclutamientoPage> {
                             'Área',
                             areaFiltro,
                             ['todas', ...areas]
-                                .map((a) => DropdownMenuItem(
+                                .map((a) => DropdownMenuItem<String>(
                                       value: a,
                                       child: Text(
                                           a == 'todas' ? 'Todas las Áreas' : a),
@@ -322,7 +322,7 @@ class _ReclutamientoPageState extends State<ReclutamientoPage> {
     AppTheme theme,
     String label,
     String value,
-    List<DropdownMenuItem> items,
+    List<DropdownMenuItem<String>> items,
     Function(String?) onChanged,
   ) {
     return DropdownButtonFormField<String>(

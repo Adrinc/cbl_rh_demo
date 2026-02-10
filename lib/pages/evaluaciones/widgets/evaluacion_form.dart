@@ -88,7 +88,6 @@ class _EvaluacionFormState extends State<EvaluacionForm> {
       comentario: comentarioController.text,
       evaluador: evaluadorController.text,
       estado: estadoSeleccionado,
-      promedioGeneral: promedioGeneral,
       planMejora: planMejoraController.text.isNotEmpty
           ? planMejoraController.text
           : null,
@@ -97,7 +96,7 @@ class _EvaluacionFormState extends State<EvaluacionForm> {
     if (widget.evaluacion == null) {
       evaluacionProvider.crearEvaluacion(evaluacion);
     } else {
-      evaluacionProvider.actualizarEvaluacion(evaluacion);
+      evaluacionProvider.actualizarEvaluacion(evaluacion.id, evaluacion);
     }
 
     ScaffoldMessenger.of(context).showSnackBar(

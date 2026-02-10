@@ -81,5 +81,5 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
   ],
-  errorBuilder: (context, state) => const PageNotFound(),
+  errorBuilder: (context, state) => const PageNotFoundPage(),
 );

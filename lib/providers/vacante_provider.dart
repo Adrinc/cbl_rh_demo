@@ -178,6 +178,11 @@ class VacanteProvider extends ChangeNotifier {
     return _candidatos.where((c) => c.vacanteId == vacanteId).toList();
   }
 
+  /// Alias para obtener candidatos de vacante (compatibilidad)
+  List<Candidato> obtenerCandidatosVacante(String vacanteId) {
+    return getCandidatosByVacanteId(vacanteId);
+  }
+
   /// Obtiene un candidato por ID
   Candidato? getCandidatoById(String id) {
     try {

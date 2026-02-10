@@ -60,15 +60,15 @@ class _ConfiguracionPageState extends State<ConfiguracionPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<AppTheme>()!;
-    final isMobile = MediaQuery.of(context).size.width < kMobileSize;
+    final isMobile = MediaQuery.of(context).size.width < mobileSize;
 
     return SingleChildScrollView(
       child: Column(
         children: [
           // Header
           const PageHeader(
-            title: 'Configuración del Sistema',
-            subtitle: 'Parámetros, políticas y ajustes de RRHH',
+            titulo: 'Configuración del Sistema',
+            subtitulo: 'Parámetros, políticas y ajustes de RRHH',
           ),
           // Contenido principal
           Padding(

@@ -324,12 +324,23 @@ class _CandidatoListState extends State<CandidatoList> {
                         selectedTileColor:
                             _getEstadoColor(estado, theme).withOpacity(0.1),
                         onTap: () {
+                          final candidatoActualizado = Candidato(
+                            id: candidato.id,
+                            vacanteId: candidato.vacanteId,
+                            nombre: candidato.nombre,
+                            email: candidato.email,
+                            telefono: candidato.telefono,
+                            estado: estado,
+                            fechaAplicacion: candidato.fechaAplicacion,
+                            cv: candidato.cv,
+                            notas: candidato.notas,
+                          );
                           provider.actualizarCandidato(
                             candidato.id,
-                            estado,
+                            candidatoActualizado,
                           );
                           Navigator.pop(context);
-                          onRefresh?.call();
+                          widget.onRefresh?.call();
                         },
                       ))
                   .toList(),

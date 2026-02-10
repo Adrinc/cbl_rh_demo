@@ -92,7 +92,7 @@ class _VacanteFormState extends State<VacanteForm> {
     if (widget.vacante == null) {
       vacanteProvider.crearVacante(vacante);
     } else {
-      vacanteProvider.actualizarVacante(vacante);
+      vacanteProvider.actualizarVacante(vacante.id, vacante);
     }
 
     ScaffoldMessenger.of(context).showSnackBar(

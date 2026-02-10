@@ -180,7 +180,8 @@ class AttendanceReportChart extends StatelessWidget {
               StackedBarSeries<_AsistenciaAreaData, String>(
                 dataSource: datos,
                 xValueMapper: (_AsistenciaAreaData data, _) => data.area,
-                yValueMapper: (_AsistenciaAreaData data, _) => data.presente,
+                yValueMapper: (_AsistenciaAreaData data, _) =>
+                    data.presente.toDouble(),
                 name: 'Presente',
                 color: theme.success,
                 borderRadius: const BorderRadius.only(
@@ -197,7 +198,7 @@ class AttendanceReportChart extends StatelessWidget {
               ),
               StackedBarSeries<_AsistenciaAreaData, String>(
                 dataSource: datos,
-                xValueMapper: (_AsistenciaAreaData data, _) => data.falta,
+                xValueMapper: (_AsistenciaAreaData data, _) => data.area,
                 yValueMapper: (_AsistenciaAreaData data, _) => data.falta,
                 name: 'Falta',
                 color: theme.error,

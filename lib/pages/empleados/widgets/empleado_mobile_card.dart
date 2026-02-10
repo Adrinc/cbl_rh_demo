@@ -75,7 +75,7 @@ class EmpleadoMobileCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                StatusBadge.empleado(estado: empleado.estado),
+                StatusBadge.empleado(empleado.estado),
               ],
             ),
           ),

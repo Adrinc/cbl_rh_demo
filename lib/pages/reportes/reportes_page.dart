@@ -31,15 +31,15 @@ class _ReportesPageState extends State<ReportesPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<AppTheme>()!;
-    final isMobile = MediaQuery.of(context).size.width < kMobileSize;
+    final isMobile = MediaQuery.of(context).size.width < mobileSize;
 
     return SingleChildScrollView(
       child: Column(
         children: [
           // Header
           const PageHeader(
-            title: 'Reportes y Análisis',
-            subtitle: 'Estadísticas e insights de recursos humanos',
+            titulo: 'Reportes y Análisis',
+            subtitulo: 'Estadísticas e insights de recursos humanos',
           ),
           // Contenido principal
           Padding(

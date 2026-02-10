@@ -83,7 +83,7 @@ class _EmpleadoPlutoGridState extends State<EmpleadoPlutoGrid> {
               field: 'foto',
               type: PlutoColumnType.text(),
               width: 70,
-              frozen: PlutoColumnFrozen.left,
+              frozen: PlutoColumnFrozen.start,
               enableRowChecked: false,
               renderer: (rendererContext) {
                 final fotoPath = rendererContext.cell.value as String;
@@ -129,9 +129,7 @@ class _EmpleadoPlutoGridState extends State<EmpleadoPlutoGrid> {
               renderer: (rendererContext) {
                 final estado = rendererContext.cell.value as String;
                 return Center(
-                  child: StatusBadge.empleado(
-                    estado: estado,
-                  ),
+                  child: StatusBadge.empleado(estado),
                 );
               },
             ),
@@ -146,7 +144,7 @@ class _EmpleadoPlutoGridState extends State<EmpleadoPlutoGrid> {
               field: 'acciones',
               type: PlutoColumnType.text(),
               width: 150,
-              frozen: PlutoColumnFrozen.right,
+              frozen: PlutoColumnFrozen.end,
               enableColumnDrag: false,
               renderer: (rendererContext) {
                 final empleadoId = rendererContext.cell.value as String;
@@ -249,24 +247,34 @@ class _EmpleadoPlutoGridState extends State<EmpleadoPlutoGrid> {
                 fontWeight: FontWeight.w600,
               ),
               gridBackgroundColor: theme.surface,
-              cellColorInEditingState: theme.background,
               gridBorderColor: theme.border,
               borderColor: theme.border,
               activatedBorderColor: theme.primary,
               activatedColor: theme.primary.withOpacity(0.1),
-              inactiveColor: theme.surface,
-              cellBorderColor: theme.border.withOpacity(0.3),
               rowHeight: 60,
             ),
           ),
           createFooter: (stateManager) {
             return PlutoLazyPagination(
+              stateManager: stateManager,
+              pageSizeToMove: 15,
               fetch: (PlutoLazyPaginationRequest request) async {
                 // Simulado - en real sería una llamada API
                 await Future.delayed(const Duration(milliseconds: 200));
+
+                // Calcular índices para paginación
+                final int startIndex = request.page * 15;
+                final int endIndex = (startIndex + 15).clamp(0, rows.length);
+                final paginatedRows = rows.sublist(
+                  startIndex.clamp(0, rows.length),
+                  endIndex,
+                );
+
+                return Future.value(PlutoLazyPaginationResponse(
+                  totalPage: (rows.length / 15).ceil(),
+                  rows: paginatedRows,
+                ));
               },
-              page: 1,
-              pageSize: 15,
             );
           },
         ),

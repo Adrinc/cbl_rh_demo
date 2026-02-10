@@ -64,6 +64,10 @@ class EmployeeStatusChart extends StatelessWidget {
           SizedBox(
             height: isMobile ? 250 : 300,
             child: SfCircularChart(
+              tooltipBehavior: TooltipBehavior(
+                enable: true,
+                format: 'point.x: point.y empleados',
+              ),
               series: <CircularSeries>[
                 DoughnutSeries<EmpleadoEstadoData, String>(
                   dataSource: chartData,
@@ -81,10 +85,7 @@ class EmployeeStatusChart extends StatelessWidget {
                     ),
                     useSeriesColor: false,
                   ),
-                  tooltipBehavior: TooltipBehavior(
-                    enable: true,
-                    format: 'point.x: point.y empleados',
-                  ),
+                  enableTooltip: true,
                 ),
               ],
             ),

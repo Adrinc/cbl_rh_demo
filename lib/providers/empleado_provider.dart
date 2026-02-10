@@ -48,6 +48,27 @@ class EmpleadoProvider extends ChangeNotifier {
     }
   }
 
+  /// Alias para obtener todos los empleados (compatibilidad)
+  List<Empleado> obtenerEmpleados() {
+    return empleados;
+  }
+
+  /// Alias para crear empleado (compatibilidad)
+  Future<bool> crearEmpleado(Empleado empleado) async {
+    return await createEmpleado(empleado);
+  }
+
+  /// Alias para actualizar empleado (compatibilidad)
+  Future<bool> actualizarEmpleado(
+      String id, Empleado empleadoActualizado) async {
+    return await updateEmpleado(id, empleadoActualizado);
+  }
+
+  /// Alias para eliminar empleado (compatibilidad)
+  Future<bool> eliminarEmpleado(String id) async {
+    return await deleteEmpleado(id);
+  }
+
   /// Obtiene empleados por área
   List<Empleado> getEmpleadosByArea(String area) {
     return _empleados.where((e) => e.area == area).toList();

@@ -48,6 +48,11 @@ class EvaluacionProvider extends ChangeNotifier {
     }
   }
 
+  /// Alias para obtener todas las evaluaciones (compatibilidad)
+  List<Evaluacion> obtenerEvaluaciones() {
+    return evaluaciones;
+  }
+
   /// Obtiene evaluaciones de un empleado
   List<Evaluacion> getEvaluacionesByEmpleadoId(String empleadoId) {
     return _evaluaciones.where((e) => e.empleadoId == empleadoId).toList()
@@ -164,7 +169,6 @@ class EvaluacionProvider extends ChangeNotifier {
       competencias: competencias,
       comentario: comentario,
       estado: 'completada',
-      promedioGeneral: promedio,
       planMejora: planMejora,
     );
 

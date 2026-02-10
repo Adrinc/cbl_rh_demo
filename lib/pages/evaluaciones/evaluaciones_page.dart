@@ -103,7 +103,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
                             'Estado',
                             estadoFiltro,
                             ['todas', ...estados]
-                                .map((e) => DropdownMenuItem(
+                                .map((e) => DropdownMenuItem<String>(
                                       value: e,
                                       child: Text(
                                         e == 'todas'
@@ -123,7 +123,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
                             'Empleado',
                             empleadoFiltro,
                             ['', ...empleados.map((e) => e.id)]
-                                .map((id) => DropdownMenuItem(
+                                .map((id) => DropdownMenuItem<String>(
                                       value: id,
                                       child: id.isEmpty
                                           ? const Text('Todos los Empleados')
@@ -164,7 +164,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
                           'Estado',
                           estadoFiltro,
                           ['todas', ...estados]
-                              .map((e) => DropdownMenuItem(
+                              .map((e) => DropdownMenuItem<String>(
                                     value: e,
                                     child: Text(e),
                                   ))
@@ -177,7 +177,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
                           'Empleado',
                           empleadoFiltro,
                           ['', ...empleados.map((e) => e.id)]
-                              .map((id) => DropdownMenuItem(
+                              .map((id) => DropdownMenuItem<String>(
                                     value: id,
                                     child: Text(id.isEmpty
                                         ? 'Todos'
@@ -261,7 +261,7 @@ class _EvaluacionesPageState extends State<EvaluacionesPage> {
     AppTheme theme,
     String label,
     String value,
-    List<DropdownMenuItem> items,
+    List<DropdownMenuItem<String>> items,
     Function(String?) onChanged,
   ) {
     return DropdownButtonFormField<String>(
