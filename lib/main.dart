@@ -29,7 +29,7 @@ void main() async {
 
   // Inicializar ThemeProvider para cargar tema guardado
   final themeProvider = ThemeProvider();
-  await themeProvider.loadThemeMode();
+  await themeProvider.initialize();
 
   runApp(
     MultiProvider(
