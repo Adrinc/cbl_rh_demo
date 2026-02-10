@@ -1,85 +1,90 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:nethive_neo/helpers/scroll_behavior.dart';
-import 'package:nethive_neo/internationalization/internationalization.dart';
-import 'package:nethive_neo/router/router.dart';
-import 'package:nethive_neo/theme/theme.dart';
 import 'package:provider/provider.dart';
-
-import 'package:nethive_neo/providers/visual_state_provider.dart';
-import 'package:nethive_neo/helpers/globals.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:url_strategy/url_strategy.dart';
-import 'package:flutter_portal/flutter_portal.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+
+// Providers
+import 'providers/navigation_provider.dart';
+import 'providers/theme_provider.dart';
+import 'providers/empleado_provider.dart';
+import 'providers/asistencia_provider.dart';
+import 'providers/evaluacion_provider.dart';
+import 'providers/vacante_provider.dart';
+import 'providers/nomina_provider.dart';
+
+// Router
+import 'router/router.dart';
+
+// Theme
+import 'theme/theme.dart';
+
+// Helpers
+import 'helpers/constants.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Remover el # de las URLs en web
   setPathUrlStrategy();
 
-  // Initialize globals (SharedPreferences for theme)
-  await initGlobals();
-
-  GoRouter.optionURLReflectsImperativeAPIs = true;
+  // Inicializar ThemeProvider para cargar tema guardado
+  final themeProvider = ThemeProvider();
+  await themeProvider.loadThemeMode();
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-            create: (context) => VisualStateProvider(context)),
+        ChangeNotifierProvider.value(value: themeProvider),
+        ChangeNotifierProvider(create: (_) => NavigationProvider()),
+        ChangeNotifierProvider(create: (_) => EmpleadoProvider()),
+        ChangeNotifierProvider(create: (_) => AsistenciaProvider()),
+        ChangeNotifierProvider(create: (_) => EvaluacionProvider()),
+        ChangeNotifierProvider(create: (_) => VacanteProvider()),
+        ChangeNotifierProvider(create: (_) => NominaProvider()),
       ],
       child: const MyApp(),
     ),
   );
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({Key? key}) : super(key: key);
-
-  // This widget is the root of your application.
-  @override
-  State<MyApp> createState() => _MyAppState();
-
-  static _MyAppState of(BuildContext context) =>
-      context.findAncestorStateOfType<_MyAppState>()!;
-}
-
-class _MyAppState extends State<MyApp> {
-  Locale _locale = const Locale('es');
-  ThemeMode _themeMode = AppTheme.themeMode;
-
-  void setLocale(Locale value) => setState(() => _locale = value);
-  void setThemeMode(ThemeMode mode) => setState(() {
-        _themeMode = mode;
-        AppTheme.saveThemeMode(mode);
-      });
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Portal(
-      child: MaterialApp.router(
-        title: 'CBLuna Dashboard Demos',
-        debugShowCheckedModeBanner: false,
-        locale: _locale,
-        localizationsDelegates: const [
-          AppLocalizationsDelegate(),
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+    final themeProvider = context.watch<ThemeProvider>();
+
+    return MaterialApp.router(
+      title: companyTagline,
+      debugShowCheckedModeBanner: false,
+      // Router configuration
+      routerConfig: appRouter,
+      // Theme configuration
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        extensions: <ThemeExtension<dynamic>>[
+          AppTheme.light(),
         ],
-        supportedLocales: const [Locale('en', 'US')],
-        theme: ThemeData(
-          brightness: Brightness.light,
-          dividerColor: Colors.grey,
-        ),
-        darkTheme: ThemeData(
-          brightness: Brightness.dark,
-          dividerColor: Colors.grey,
-        ),
-        themeMode: _themeMode,
-        routerConfig: router,
-        scrollBehavior: MyCustomScrollBehavior(),
+        // Tipografía
+        textTheme: GoogleFonts.interTextTheme(),
       ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        extensions: <ThemeExtension<dynamic>>[
+          AppTheme.dark(),
+        ],
+        // Tipografía
+        textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
+      ),
+      themeMode: themeProvider.themeMode,
+      // Locale
+      locale: const Locale('es', 'MX'),
+      supportedLocales: const [
+        Locale('es', 'MX'),
+        Locale('es', 'ES'),
+      ],
     );
   }
 }
