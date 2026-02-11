@@ -96,13 +96,23 @@ class _SidebarState extends State<Sidebar> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: theme.primary,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.business_center,
               color: Colors.white,
-              size: 20,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.primary.withOpacity(0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(6),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.asset(
+                'assets/images/favicon.png',
+                fit: BoxFit.contain,
+              ),
             ),
           ),
           if (!isCollapsed) ...[
@@ -120,12 +130,24 @@ class _SidebarState extends State<Sidebar> {
                       color: theme.textPrimary,
                     ),
                   ),
-                  Text(
-                    'RRHH Demo',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: theme.textSecondary,
+                  Container(
+                    margin: const EdgeInsets.only(top: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [theme.accent, theme.primary],
+                      ),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      'DEMO INTERACTIVA',
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
                 ],
@@ -190,7 +212,7 @@ class _SidebarState extends State<Sidebar> {
           onTap: () async {
             final uri = Uri.parse(companyWebsite);
             if (await canLaunchUrl(uri)) {
-              await launchUrl(uri, mode: LaunchMode.platformDefault);
+              await launchUrl(uri, webOnlyWindowName: '_self');
             }
           },
           borderRadius: BorderRadius.circular(8),

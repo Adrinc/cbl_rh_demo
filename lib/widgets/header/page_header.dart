@@ -47,60 +47,114 @@ class PageHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Primera fila: Título y acciones
-          Row(
-            children: [
-              Expanded(
-                child: Column(
+          // Layout adaptativo: Desktop = Row, Mobile = Column
+          if (isMobile) ...[
+            // MOBILE: Título primero, botones abajo
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Título y subtítulo
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Breadcrumbs (solo en desktop)
-                    if (!isMobile &&
-                        breadcrumbs != null &&
-                        breadcrumbs!.isNotEmpty)
-                      _buildBreadcrumbs(theme),
-                    // Título
                     Text(
                       titulo,
                       style: GoogleFonts.inter(
-                        fontSize: isMobile ? 20 : 24,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: theme.textPrimary,
+                        height: 1.2,
                       ),
                     ),
-                    // Subtítulo
                     if (subtitulo != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         subtitulo!,
                         style: GoogleFonts.inter(
-                          fontSize: isMobile ? 13 : 14,
+                          fontSize: 12,
                           fontWeight: FontWeight.w400,
                           color: theme.textSecondary,
+                          height: 1.3,
                         ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ],
                 ),
-              ),
-              // Acciones
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Acción extra (opcional)
-                  if (accionExtra != null) ...[
-                    accionExtra!,
+                const SizedBox(height: 10),
+                // Botones de acción en segunda fila
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // Acción extra (opcional)
+                    if (accionExtra != null) ...[
+                      accionExtra!,
+                      const SizedBox(width: 8),
+                    ],
+                    // Botón AI Assistant
+                    _buildAIButton(context, theme, isMobile),
                     const SizedBox(width: 8),
+                    // Botón toggle tema
+                    _buildThemeToggle(context, theme, themeProvider),
                   ],
-                  // Botón AI Assistant con animación sutil
-                  _buildAIButton(context, theme, isMobile),
-                  const SizedBox(width: 8),
-                  // Botón toggle tema
-                  _buildThemeToggle(context, theme, themeProvider),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ] else ...[
+            // DESKTOP: Row horizontal tradicional
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Breadcrumbs (solo en desktop)
+                      if (breadcrumbs != null && breadcrumbs!.isNotEmpty)
+                        _buildBreadcrumbs(theme),
+                      // Título
+                      Text(
+                        titulo,
+                        style: GoogleFonts.inter(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: theme.textPrimary,
+                        ),
+                      ),
+                      // Subtítulo
+                      if (subtitulo != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitulo!,
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: theme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                // Acciones
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Acción extra (opcional)
+                    if (accionExtra != null) ...[
+                      accionExtra!,
+                      const SizedBox(width: 8),
+                    ],
+                    // Botón AI Assistant con animación sutil
+                    _buildAIButton(context, theme, isMobile),
+                    const SizedBox(width: 8),
+                    // Botón toggle tema
+                    _buildThemeToggle(context, theme, themeProvider),
+                  ],
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
