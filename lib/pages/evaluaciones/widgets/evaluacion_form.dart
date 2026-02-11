@@ -195,41 +195,11 @@ class _EvaluacionFormState extends State<EvaluacionForm> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        value: empleadoSeleccionado.isNotEmpty
-                            ? empleadoSeleccionado
-                            : null,
-                        decoration: InputDecoration(
-                          hintText: 'Selecciona un empleado',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: BorderSide(color: theme.border),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
-                          ),
-                        ),
-                        items: empleados
-                            .map((emp) => DropdownMenuItem(
-                                  value: emp.id,
-                                  child: Text('${emp.nombre} ${emp.apellido}'),
-                                ))
-                            .toList(),
-                        onChanged: (value) {
-                          setState(() => empleadoSeleccionado = value ?? '');
-                        },
-                        validator: (value) => value == null || value.isEmpty
-                            ? 'Selecciona un empleado'
-                            : null,
-                      ),
+                      _buildEmpleadoSelector(theme, empleados),
                       const SizedBox(height: 16),
                       // Estado
                       Text(
-                        'Estado',
+                        'Estado de la Evaluación',
                         style: GoogleFonts.inter(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -237,36 +207,7 @@ class _EvaluacionFormState extends State<EvaluacionForm> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        value: estadoSeleccionado,
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: BorderSide(color: theme.border),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
-                          ),
-                        ),
-                        items: estados
-                            .map((estado) => DropdownMenuItem(
-                                  value: estado,
-                                  child: Text(
-                                    estado[0].toUpperCase() +
-                                        estado.substring(1),
-                                  ),
-                                ))
-                            .toList(),
-                        onChanged: (value) {
-                          setState(
-                            () => estadoSeleccionado = value ?? 'pendiente',
-                          );
-                        },
-                      ),
+                      _buildEstadoSelector(theme),
                       const SizedBox(height: 16),
                       // Evaluador
                       Text(
@@ -408,6 +349,519 @@ class _EvaluacionFormState extends State<EvaluacionForm> {
                       ),
                     ],
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmpleadoSelector(AppTheme theme, List<Empleado> empleados) {
+    final empleadoActual = empleadoSeleccionado.isNotEmpty
+        ? empleados.firstWhere(
+            (e) => e.id == empleadoSeleccionado,
+            orElse: () => empleados.first,
+          )
+        : null;
+
+    return InkWell(
+      onTap: () => _showEmpleadoDialog(context, theme, empleados),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: empleadoSeleccionado.isEmpty ? theme.error : theme.border,
+          ),
+          borderRadius: BorderRadius.circular(8),
+          color: theme.surface,
+        ),
+        child: Row(
+          children: [
+            if (empleadoActual != null)
+              if (empleadoActual.foto != null)
+                CircleAvatar(
+                  radius: 16,
+                  backgroundImage: AssetImage(
+                    'assets/images/avatares/${empleadoActual.foto}',
+                  ),
+                )
+              else
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: theme.primary.withOpacity(0.1),
+                  child: Icon(Icons.person, size: 18, color: theme.primary),
+                )
+            else
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: theme.error.withOpacity(0.1),
+                child: Icon(Icons.person_add, size: 18, color: theme.error),
+              ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                empleadoActual != null
+                    ? '${empleadoActual.nombre} ${empleadoActual.apellido}'
+                    : 'Selecciona un empleado',
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: empleadoSeleccionado.isEmpty
+                      ? theme.textDisabled
+                      : theme.textPrimary,
+                ),
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, color: theme.primary, size: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showEmpleadoDialog(
+    BuildContext context,
+    AppTheme theme,
+    List<Empleado> empleados,
+  ) {
+    String searchQuery = '';
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final empleadosFiltrados = searchQuery.isEmpty
+              ? empleados
+              : empleados
+                  .where((e) =>
+                      '${e.nombre} ${e.apellido}'
+                          .toLowerCase()
+                          .contains(searchQuery.toLowerCase()) ||
+                      e.puesto
+                          .toLowerCase()
+                          .contains(searchQuery.toLowerCase()) ||
+                      e.area.toLowerCase().contains(searchQuery.toLowerCase()))
+                  .toList();
+
+          return Dialog(
+            backgroundColor: theme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Container(
+              width: 500,
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.7,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: theme.accent,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.people, color: Colors.white, size: 24),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Seleccionar Empleado',
+                          style: GoogleFonts.inter(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Icon(Icons.close, color: Colors.white),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Buscador
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: TextField(
+                      onChanged: (value) {
+                        setDialogState(() => searchQuery = value);
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Buscar por nombre, puesto o área...',
+                        hintStyle: GoogleFonts.inter(
+                          fontSize: 14,
+                          color: theme.textDisabled,
+                        ),
+                        prefixIcon: Icon(Icons.search, color: theme.primary),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: theme.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: theme.border),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide:
+                              BorderSide(color: theme.primary, width: 2),
+                        ),
+                        filled: true,
+                        fillColor: theme.background,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Lista de empleados
+                  Flexible(
+                    child: empleadosFiltrados.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.search_off,
+                                    size: 48,
+                                    color: theme.textDisabled,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    'No se encontraron empleados',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 14,
+                                      color: theme.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: empleadosFiltrados.length,
+                            separatorBuilder: (context, index) => Divider(
+                              height: 1,
+                              color: theme.border,
+                            ),
+                            itemBuilder: (context, index) {
+                              final empleado = empleadosFiltrados[index];
+                              final isSelected =
+                                  empleado.id == empleadoSeleccionado;
+
+                              return ListTile(
+                                selected: isSelected,
+                                selectedTileColor:
+                                    theme.primary.withOpacity(0.1),
+                                onTap: () {
+                                  setState(() {
+                                    empleadoSeleccionado = empleado.id;
+                                  });
+                                  Navigator.of(context).pop();
+                                },
+                                leading: empleado.foto != null
+                                    ? CircleAvatar(
+                                        radius: 20,
+                                        backgroundImage: AssetImage(
+                                          'assets/images/avatares/${empleado.foto}',
+                                        ),
+                                      )
+                                    : CircleAvatar(
+                                        radius: 20,
+                                        backgroundColor:
+                                            theme.primary.withOpacity(0.1),
+                                        child: Icon(
+                                          Icons.person,
+                                          size: 20,
+                                          color: theme.primary,
+                                        ),
+                                      ),
+                                title: Text(
+                                  '${empleado.nombre} ${empleado.apellido}',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 14,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: theme.textPrimary,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${empleado.puesto} • ${empleado.area}',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    color: theme.textSecondary,
+                                  ),
+                                ),
+                                trailing: isSelected
+                                    ? Icon(
+                                        Icons.check_circle,
+                                        color: theme.primary,
+                                        size: 20,
+                                      )
+                                    : null,
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildEstadoSelector(AppTheme theme) {
+    Color getEstadoColor(String estado) {
+      switch (estado) {
+        case 'completada':
+          return theme.success;
+        case 'pendiente':
+          return theme.warning;
+        case 'programada':
+          return theme.primary;
+        default:
+          return theme.neutral;
+      }
+    }
+
+    IconData getEstadoIcon(String estado) {
+      switch (estado) {
+        case 'completada':
+          return Icons.check_circle;
+        case 'pendiente':
+          return Icons.schedule;
+        case 'programada':
+          return Icons.calendar_today;
+        default:
+          return Icons.help_outline;
+      }
+    }
+
+    final color = getEstadoColor(estadoSeleccionado);
+    final icon = getEstadoIcon(estadoSeleccionado);
+
+    return InkWell(
+      onTap: () => _showEstadoDialog(context, theme),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        decoration: BoxDecoration(
+          border: Border.all(color: theme.border),
+          borderRadius: BorderRadius.circular(8),
+          color: theme.surface,
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, size: 20, color: color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                estadoSeleccionado[0].toUpperCase() +
+                    estadoSeleccionado.substring(1),
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: theme.textPrimary,
+                ),
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, color: theme.primary, size: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showEstadoDialog(BuildContext context, AppTheme theme) {
+    final estadosOpciones = [
+      {
+        'value': 'pendiente',
+        'label': 'Pendiente',
+        'icon': Icons.schedule,
+        'descripcion': 'La evaluación está pendiente de realizar'
+      },
+      {
+        'value': 'completada',
+        'label': 'Completada',
+        'icon': Icons.check_circle,
+        'descripcion': 'La evaluación ha sido finalizada'
+      },
+      {
+        'value': 'programada',
+        'label': 'Programada',
+        'icon': Icons.calendar_today,
+        'descripcion': 'La evaluación está programada para una fecha futura'
+      },
+    ];
+
+    Color getEstadoColor(String estado) {
+      switch (estado) {
+        case 'completada':
+          return theme.success;
+        case 'pendiente':
+          return theme.warning;
+        case 'programada':
+          return theme.primary;
+        default:
+          return theme.neutral;
+      }
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: theme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Container(
+          width: 450,
+          constraints: const BoxConstraints(maxHeight: 500),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: theme.accent,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.fact_check, color: Colors.white, size: 24),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Estado de la Evaluación',
+                      style: GoogleFonts.inter(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close, color: Colors.white),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+              // Lista de estados
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.all(16),
+                  itemCount: estadosOpciones.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final opcion = estadosOpciones[index];
+                    final isSelected = estadoSeleccionado == opcion['value'];
+                    final color = getEstadoColor(opcion['value'] as String);
+
+                    return InkWell(
+                      onTap: () {
+                        setState(() {
+                          estadoSeleccionado = opcion['value'] as String;
+                        });
+                        Navigator.of(context).pop();
+                      },
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? color.withOpacity(0.1)
+                              : theme.background,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected ? color : theme.border,
+                            width: isSelected ? 2 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: color.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                opcion['icon'] as IconData,
+                                size: 28,
+                                color: color,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    opcion['label'] as String,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 16,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                      color: theme.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    opcion['descripcion'] as String,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      color: theme.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(
+                                Icons.check_circle,
+                                color: color,
+                                size: 28,
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],

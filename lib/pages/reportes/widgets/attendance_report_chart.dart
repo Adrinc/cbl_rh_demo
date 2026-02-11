@@ -159,6 +159,7 @@ class AttendanceReportChart extends StatelessWidget {
           const SizedBox(height: 20),
           // Gráfico de barras apiladas
           SfCartesianChart(
+            key: const ValueKey('attendance-report-chart'),
             primaryXAxis: CategoryAxis(
               majorGridLines: const MajorGridLines(width: 0),
               labelStyle: TextStyle(
@@ -184,6 +185,7 @@ class AttendanceReportChart extends StatelessWidget {
                     data.presente.toDouble(),
                 name: 'Presente',
                 color: theme.success,
+                animationDuration: 0,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(4),
                   topRight: Radius.circular(4),
@@ -195,6 +197,7 @@ class AttendanceReportChart extends StatelessWidget {
                 yValueMapper: (_AsistenciaAreaData data, _) => data.tarde,
                 name: 'Tarde',
                 color: theme.warning,
+                animationDuration: 0,
               ),
               StackedBarSeries<_AsistenciaAreaData, String>(
                 dataSource: datos,
@@ -202,6 +205,7 @@ class AttendanceReportChart extends StatelessWidget {
                 yValueMapper: (_AsistenciaAreaData data, _) => data.falta,
                 name: 'Falta',
                 color: theme.error,
+                animationDuration: 0,
               ),
               StackedBarSeries<_AsistenciaAreaData, String>(
                 dataSource: datos,
@@ -209,6 +213,7 @@ class AttendanceReportChart extends StatelessWidget {
                 yValueMapper: (_AsistenciaAreaData data, _) => data.justificada,
                 name: 'Justificada',
                 color: theme.neutral,
+                animationDuration: 0,
               ),
             ],
             legend: Legend(

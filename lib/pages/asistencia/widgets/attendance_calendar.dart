@@ -55,11 +55,6 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
     }
   }
 
-  String _getAttendanceLabel(Asistencia? asistencia) {
-    if (asistencia == null) return '';
-    return asistencia.tipo[0].toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<AppTheme>()!;
@@ -78,24 +73,33 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Calendario de Asistencia',
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: theme.textPrimary,
-            ),
+          Row(
+            children: [
+              Icon(Icons.calendar_month, color: theme.primary, size: 22),
+              const SizedBox(width: 10),
+              Text(
+                'Calendario de Asistencia',
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textPrimary,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           TableCalendar<Asistencia>(
             firstDay: DateTime(2026, 1, 1),
             lastDay: DateTime(2026, 12, 31),
             focusedDay: focusedDay,
             selectedDayPredicate: (day) => isSameDay(selectedDay, day),
+            rowHeight:
+                125, // Altura de cada fila de días (más grande para desktop)
+            daysOfWeekHeight: 35, // Altura del header de días de la semana
             onDaySelected: (selectedDay, focusedDay) {
               setState(() {
                 this.selectedDay = selectedDay;
@@ -115,110 +119,135 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
               // Días especiales
               selectedDecoration: BoxDecoration(
                 color: theme.primary,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(8),
               ),
               todayDecoration: BoxDecoration(
-                color: theme.primary.withOpacity(0.3),
-                shape: BoxShape.circle,
+                color: theme.primary.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: theme.primary, width: 2),
               ),
               // Días normales
               defaultDecoration: BoxDecoration(
-                shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(8),
               ),
               weekendDecoration: BoxDecoration(
-                shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              outsideDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
               ),
               // Fuentes
-              defaultTextStyle: GoogleFonts.inter(fontSize: 14),
-              weekendTextStyle: GoogleFonts.inter(fontSize: 14),
+              defaultTextStyle: GoogleFonts.inter(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+              weekendTextStyle: GoogleFonts.inter(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: theme.error,
+              ),
               selectedTextStyle: GoogleFonts.inter(
-                fontSize: 14,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
                 color: Colors.white,
               ),
-              // Marcadores de eventos
-              markerDecoration: BoxDecoration(
-                shape: BoxShape.circle,
+              todayTextStyle: GoogleFonts.inter(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: theme.primary,
               ),
-              // Botones de navegación
               outsideTextStyle: GoogleFonts.inter(
-                fontSize: 14,
+                fontSize: 15,
                 color: theme.textDisabled,
               ),
+              // Sin markers - usaremos cellBuilder
+              markersMaxCount: 0,
+              canMarkersOverflow: false,
             ),
             headerStyle: HeaderStyle(
               formatButtonVisible: false,
               titleCentered: true,
               titleTextStyle: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
                 color: theme.textPrimary,
               ),
               leftChevronIcon: Icon(
                 Icons.chevron_left,
                 color: theme.primary,
+                size: 24,
               ),
               rightChevronIcon: Icon(
                 Icons.chevron_right,
                 color: theme.primary,
+                size: 24,
               ),
+              decoration: BoxDecoration(
+                color: theme.background,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              headerPadding: const EdgeInsets.symmetric(vertical: 8),
             ),
             daysOfWeekStyle: DaysOfWeekStyle(
               weekdayStyle: GoogleFonts.inter(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: theme.textSecondary,
               ),
               weekendStyle: GoogleFonts.inter(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: theme.error,
               ),
             ),
             calendarBuilders: CalendarBuilders(
-              markerBuilder: (context, day, events) {
-                if (events.isEmpty) return const SizedBox();
-
-                final asistencia = events.first as Asistencia;
-                final color = _getAttendanceColor(asistencia, theme);
-
-                return Positioned(
-                  bottom: 1,
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        _getAttendanceLabel(asistencia),
-                        style: GoogleFonts.inter(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
+              // Construir cada celda del día con color de fondo
+              defaultBuilder: (context, day, focusedDay) {
+                final asistencia =
+                    asistenciaProvider.getAsistenciaByEmpleadoAndFecha(
+                  widget.empleadoId,
+                  day,
                 );
+                return _buildDayCell(day, asistencia, theme, false, false);
+              },
+              selectedBuilder: (context, day, focusedDay) {
+                final asistencia =
+                    asistenciaProvider.getAsistenciaByEmpleadoAndFecha(
+                  widget.empleadoId,
+                  day,
+                );
+                return _buildDayCell(day, asistencia, theme, true, false);
+              },
+              todayBuilder: (context, day, focusedDay) {
+                final asistencia =
+                    asistenciaProvider.getAsistenciaByEmpleadoAndFecha(
+                  widget.empleadoId,
+                  day,
+                );
+                return _buildDayCell(day, asistencia, theme, false, true);
               },
             ),
           ),
           const SizedBox(height: 20),
-          // Leyenda de colores
-          Wrap(
-            spacing: 16,
-            runSpacing: 8,
-            children: [
-              _buildLegendItem(theme, theme.success, 'Presente'),
-              _buildLegendItem(theme, theme.warning, 'Tarde'),
-              _buildLegendItem(theme, theme.error, 'Falta'),
-              _buildLegendItem(theme, theme.primary, 'Justificada'),
-              _buildLegendItem(theme, theme.accent, 'Vacaciones'),
-            ],
+          // Leyenda de colores - más compacta
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.background,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: theme.border),
+            ),
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 10,
+              children: [
+                _buildLegendItem(theme, theme.success, 'Presente'),
+                _buildLegendItem(theme, theme.warning, 'Tarde'),
+                _buildLegendItem(theme, theme.error, 'Falta'),
+                _buildLegendItem(theme, theme.primary, 'Justificada'),
+                _buildLegendItem(theme, theme.accent, 'Vacaciones'),
+              ],
+            ),
           ),
         ],
       ),
@@ -230,11 +259,12 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: 14,
+          height: 14,
           decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
+            color: color.withOpacity(0.3),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: color, width: 1.5),
           ),
         ),
         const SizedBox(width: 6),
@@ -247,6 +277,52 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
           ),
         ),
       ],
+    );
+  }
+
+  // Construir celda personalizada para cada día
+  Widget _buildDayCell(
+    DateTime day,
+    Asistencia? asistencia,
+    AppTheme theme,
+    bool isSelected,
+    bool isToday,
+  ) {
+    final color = _getAttendanceColor(asistencia, theme);
+    final hasAttendance = asistencia != null;
+
+    return Container(
+      margin: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? theme.primary
+            : hasAttendance
+                ? color.withOpacity(0.15)
+                : null,
+        borderRadius: BorderRadius.circular(8),
+        border: isToday
+            ? Border.all(color: theme.primary, width: 2)
+            : hasAttendance
+                ? Border.all(color: color.withOpacity(0.5), width: 1.5)
+                : null,
+      ),
+      child: Center(
+        child: Text(
+          '${day.day}',
+          style: GoogleFonts.inter(
+            fontSize: 15,
+            fontWeight:
+                hasAttendance || isToday ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected
+                ? Colors.white
+                : isToday
+                    ? theme.primary
+                    : hasAttendance
+                        ? color
+                        : theme.textPrimary,
+          ),
+        ),
+      ),
     );
   }
 }

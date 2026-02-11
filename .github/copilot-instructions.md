@@ -623,6 +623,87 @@ flutter build ios --release      # iOS
 
 ## PlutoGrid Design Standards
 
+### ⚠️ PATRÓN CRÍTICO - PlutoGrid con Datos Hardcodeados
+
+**NUNCA usar `PlutoLazyPagination` en demos con datos mock/hardcodeados.**
+
+Este es el patrón probado y funcional usado en proyectos reales (solo que con Supabase en lugar de MockData):
+
+#### 1. Provider construye TODAS las rows
+
+```dart
+class EmpleadoProvider extends ChangeNotifier {
+  List<Empleado> _empleados = [];
+  List<PlutoRow> empleadosRows = []; // ← Lista de rows para PlutoGrid
+  
+  void _buildEmpleadosRows() {
+    empleadosRows.clear();
+    
+    for (Empleado empleado in _empleados) {
+      empleadosRows.add(PlutoRow(cells: {
+        'id': PlutoCell(value: empleado.id),
+        'nombre': PlutoCell(value: empleado.nombreCompleto),
+        'puesto': PlutoCell(value: empleado.puesto),
+        'area': PlutoCell(value: empleado.area),
+        // ... otros campos
+        '_objeto': PlutoCell(value: empleado), // ← Objeto completo oculto
+      }));
+    }
+  }
+  
+  // Llamar _buildEmpleadosRows() después de CRUD:
+  Future<void> initialize() async {
+    _empleados = List.from(MockDataRRHH.empleados);
+    _buildEmpleadosRows(); // ← Construir rows después de cargar
+    notifyListeners();
+  }
+  
+  Future<void> agregarEmpleado(Empleado empleado) async {
+    _empleados.add(empleado);
+    _buildEmpleadosRows(); // ← Reconstruir rows
+    notifyListeners();
+  }
+  
+  Future<void> actualizarEmpleado(String id, Empleado empleado) async {
+    final index = _empleados.indexWhere((e) => e.id == id);
+    _empleados[index] = empleado;
+    _buildEmpleadosRows(); // ← Reconstruir rows
+    notifyListeners();
+  }
+}
+```
+
+#### 2. PlutoGrid usa rows del provider + PlutoPagination simple
+
+```dart
+class EmpleadoPlutoGrid extends StatefulWidget {
+  @override
+  Widget build(BuildContext context) {
+    final empleadoProvider = context.watch<EmpleadoProvider>(); // ← watch para reactividad
+    
+    return PlutoGrid(
+      columns: _buildColumns(theme, empleadoProvider),
+      rows: empleadoProvider.empleadosRows, // ← Rows del provider
+      onLoaded: (event) {
+        stateManager = event.stateManager;
+      },
+      configuration: PlutoGridConfiguration(...),
+      createFooter: (stateManager) {
+        stateManager.setPageSize(20, notify: false); // ← Registros por página
+        return PlutoPagination(stateManager); // ← Paginación simple
+      },
+    );
+  }
+}
+```
+
+#### 3. Resultado
+
+- **65 empleados** con `pageSize: 20` → **4 páginas** (20, 20, 20, 5)
+- PlutoPagination divide automáticamente las rows
+- Totalmente reactivo: cualquier CRUD actualiza la tabla automáticamente
+- **NO usar `PlutoLazyPagination`** con datos mock - solo complica innecesariamente
+
 ### Container & Borders
 ```dart
 Container(

@@ -99,6 +99,7 @@ class AttendanceChart extends StatelessWidget {
           SizedBox(
             height: isMobile ? 200 : 240,
             child: SfCartesianChart(
+              key: const ValueKey('attendance-chart-widget'),
               plotAreaBorderWidth: 0,
               primaryXAxis: DateTimeAxis(
                 majorGridLines: const MajorGridLines(width: 0),
@@ -125,6 +126,7 @@ class AttendanceChart extends StatelessWidget {
                   yValueMapper: (AsistenciaData data, _) => data.presentes,
                   color: theme.primary,
                   width: 3,
+                  animationDuration: 0,
                   markerSettings: MarkerSettings(
                     isVisible: true,
                     color: theme.primary,

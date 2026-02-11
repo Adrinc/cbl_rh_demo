@@ -101,23 +101,29 @@ class AttendanceSummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Resumen de Asistencia - ${_getNombreMes(mes.month)}',
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: theme.textPrimary,
-            ),
+          Row(
+            children: [
+              Icon(Icons.bar_chart, color: theme.accent, size: 22),
+              const SizedBox(width: 10),
+              Text(
+                'Resumen - ${_getNombreMes(mes.month)}',
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textPrimary,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           // Grid de estadísticas
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
+            childAspectRatio: 1.4,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
             children: [
               _buildStatCard(
                 theme,
@@ -149,7 +155,7 @@ class AttendanceSummary extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           // Indicador de puntualidad
           Container(
             decoration: BoxDecoration(
@@ -247,38 +253,49 @@ class AttendanceSummary extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: color.withOpacity(0.3),
+          color: color.withOpacity(0.4),
+          width: 1.5,
         ),
       ),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            size: 24,
-            color: color,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: GoogleFonts.inter(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              size: 20,
               color: color,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: GoogleFonts.inter(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: color,
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(
             label,
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               fontSize: 11,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               color: theme.textSecondary,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

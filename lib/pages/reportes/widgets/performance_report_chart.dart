@@ -144,6 +144,7 @@ class PerformanceReportChart extends StatelessWidget {
           const SizedBox(height: 20),
           // Gráfico de donut
           SfCircularChart(
+            key: const ValueKey('performance-chart-widget'),
             tooltipBehavior: TooltipBehavior(enable: true),
             series: [
               DoughnutSeries<_RatingData, String>(
@@ -151,6 +152,7 @@ class PerformanceReportChart extends StatelessWidget {
                 xValueMapper: (_RatingData data, _) => data.rating,
                 yValueMapper: (_RatingData data, _) => data.count,
                 pointColorMapper: (_RatingData data, _) => data.color,
+                animationDuration: 0,
                 dataLabelSettings: DataLabelSettings(
                   isVisible: true,
                   labelPosition: ChartDataLabelPosition.outside,

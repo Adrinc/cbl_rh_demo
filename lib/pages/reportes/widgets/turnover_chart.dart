@@ -84,6 +84,7 @@ class TurnoverChart extends StatelessWidget {
           const SizedBox(height: 20),
           // Gráfico de línea
           SfCartesianChart(
+            key: const ValueKey('turnover-chart'),
             primaryXAxis: CategoryAxis(
               majorGridLines: const MajorGridLines(width: 0),
               labelStyle: TextStyle(
@@ -109,6 +110,7 @@ class TurnoverChart extends StatelessWidget {
                 name: 'Personal Total',
                 color: theme.primary,
                 width: 2,
+                animationDuration: 0,
                 markerSettings: MarkerSettings(
                   isVisible: true,
                   color: theme.primary,

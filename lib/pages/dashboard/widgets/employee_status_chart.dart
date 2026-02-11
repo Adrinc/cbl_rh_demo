@@ -74,6 +74,7 @@ class EmployeeStatusChart extends StatelessWidget {
           SizedBox(
             height: isMobile ? 220 : 250,
             child: SfCircularChart(
+              key: const ValueKey('status-chart-widget'),
               tooltipBehavior: TooltipBehavior(
                 enable: true,
                 format: 'point.x: point.y empleados',
@@ -85,6 +86,7 @@ class EmployeeStatusChart extends StatelessWidget {
                   yValueMapper: (EmpleadoEstadoData data, _) => data.cantidad,
                   pointColorMapper: (EmpleadoEstadoData data, _) => data.color,
                   innerRadius: '60%',
+                  animationDuration: 0,
                   dataLabelSettings: DataLabelSettings(
                     isVisible: true,
                     labelPosition: ChartDataLabelPosition.outside,

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:pluto_grid/pluto_grid.dart';
 import '../models/models.dart';
 import '../data/mock_data.dart';
 
@@ -6,6 +7,7 @@ import '../data/mock_data.dart';
 /// Todos los cambios persisten solo durante la sesión (sin backend)
 class EmpleadoProvider extends ChangeNotifier {
   List<Empleado> _empleados = [];
+  List<PlutoRow> empleadosRows = [];
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -30,6 +32,7 @@ class EmpleadoProvider extends ChangeNotifier {
 
       // Cargar datos mock
       _empleados = List.from(MockDataRRHH.empleados);
+      _buildEmpleadosRows();
       _isLoading = false;
       notifyListeners();
     } catch (e) {
@@ -45,6 +48,31 @@ class EmpleadoProvider extends ChangeNotifier {
       return _empleados.firstWhere((e) => e.id == id);
     } catch (e) {
       return null;
+    }
+  }
+
+  /// Construye las filas de PlutoGrid desde la lista de empleados
+  void _buildEmpleadosRows() {
+    empleadosRows.clear();
+
+    for (Empleado empleado in _empleados) {
+      empleadosRows.add(PlutoRow(cells: {
+        'foto': PlutoCell(value: empleado.foto ?? ''),
+        'nombre': PlutoCell(value: empleado.nombreCompleto),
+        'puesto': PlutoCell(value: empleado.puesto),
+        'area': PlutoCell(value: empleado.area),
+        'antiguedad': PlutoCell(
+          value:
+              '${DateTime.now().difference(empleado.fechaIngreso).inDays ~/ 365} años',
+        ),
+        'estado': PlutoCell(value: empleado.estado),
+        'evaluacion': PlutoCell(
+          value: empleado.ultimaEvaluacion?.toString().split(' ')[0] ??
+              'Pendiente',
+        ),
+        'acciones': PlutoCell(value: ''),
+        '_objeto': PlutoCell(value: empleado),
+      }));
     }
   }
 
@@ -117,6 +145,7 @@ class EmpleadoProvider extends ChangeNotifier {
       }
 
       _empleados.add(empleado);
+      _buildEmpleadosRows();
       _isLoading = false;
       notifyListeners();
       return true;
@@ -147,6 +176,7 @@ class EmpleadoProvider extends ChangeNotifier {
       }
 
       _empleados[index] = empleadoActualizado;
+      _buildEmpleadosRows();
       _isLoading = false;
       notifyListeners();
       return true;

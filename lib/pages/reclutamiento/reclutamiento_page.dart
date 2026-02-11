@@ -51,269 +51,258 @@ class _ReclutamientoPageState extends State<ReclutamientoPage> {
           vacantesFiltradas.where((v) => v.area == areaFiltro).toList();
     }
 
-    return Scaffold(
-      backgroundColor: theme.background,
-      appBar: isMobile
-          ? AppBar(
-              backgroundColor: theme.surface,
-              elevation: 0,
-              iconTheme: IconThemeData(color: theme.textPrimary),
-            )
-          : null,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PageHeader(
-              titulo: 'Reclutamiento',
-              subtitulo: 'Gestión de vacantes y proceso de selección',
-              breadcrumbs: const ['Inicio', 'Reclutamiento'],
-              accionExtra: ElevatedButton.icon(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => VacanteForm(
-                      onSuccess: () => setState(() {}),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.add_circle),
-                label: const Text('Nueva Vacante'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PageHeader(
+            titulo: 'Reclutamiento',
+            subtitulo: 'Gestión de vacantes y proceso de selección',
+            breadcrumbs: const ['Inicio', 'Reclutamiento'],
+            accionExtra: ElevatedButton.icon(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => VacanteForm(
+                    onSuccess: () => setState(() {}),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  elevation: 0,
+                );
+              },
+              icon: const Icon(Icons.add_circle),
+              label: const Text('Nueva Vacante'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
                 ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                elevation: 0,
               ),
             ),
-            // Filtros
-            Padding(
-              padding: EdgeInsets.all(isMobile ? 16 : 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (!isMobile)
-                    Row(
-                      spacing: 12,
-                      children: [
-                        Expanded(
-                          child: _buildFilterDropdown(
-                            theme,
-                            'Estado',
-                            estadoFiltro,
-                            ['todas', ...estados]
-                                .map((e) => DropdownMenuItem<String>(
-                                      value: e,
-                                      child: Text(
-                                        e == 'todas'
-                                            ? 'Todos los Estados'
-                                            : e[0].toUpperCase() +
-                                                e.substring(1),
-                                      ),
-                                    ))
-                                .toList(),
-                            (value) =>
-                                setState(() => estadoFiltro = value ?? 'todas'),
-                          ),
-                        ),
-                        Expanded(
-                          child: _buildFilterDropdown(
-                            theme,
-                            'Área',
-                            areaFiltro,
-                            ['todas', ...areas]
-                                .map((a) => DropdownMenuItem<String>(
-                                      value: a,
-                                      child: Text(
-                                          a == 'todas' ? 'Todas las Áreas' : a),
-                                    ))
-                                .toList(),
-                            (value) =>
-                                setState(() => areaFiltro = value ?? 'todas'),
-                          ),
-                        ),
-                        if (estadoFiltro != 'todas' || areaFiltro != 'todas')
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              setState(() {
-                                estadoFiltro = 'todas';
-                                areaFiltro = 'todas';
-                              });
-                            },
-                            icon: const Icon(Icons.clear),
-                            label: const Text('Limpiar'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: theme.border,
-                              foregroundColor: theme.textPrimary,
-                              elevation: 0,
-                            ),
-                          ),
-                      ],
-                    )
-                  else
-                    Column(
-                      spacing: 12,
-                      children: [
-                        _buildFilterDropdown(
+          ),
+          // Filtros
+          Padding(
+            padding: EdgeInsets.all(isMobile ? 16 : 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!isMobile)
+                  Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: _buildFilterDropdown(
                           theme,
                           'Estado',
                           estadoFiltro,
                           ['todas', ...estados]
-                              .map((e) => DropdownMenuItem(
+                              .map((e) => DropdownMenuItem<String>(
                                     value: e,
-                                    child: Text(e),
+                                    child: Text(
+                                      e == 'todas'
+                                          ? 'Todos los Estados'
+                                          : e[0].toUpperCase() + e.substring(1),
+                                    ),
                                   ))
                               .toList(),
                           (value) =>
                               setState(() => estadoFiltro = value ?? 'todas'),
                         ),
-                        _buildFilterDropdown(
+                      ),
+                      Expanded(
+                        child: _buildFilterDropdown(
                           theme,
                           'Área',
                           areaFiltro,
                           ['todas', ...areas]
-                              .map((a) => DropdownMenuItem(
+                              .map((a) => DropdownMenuItem<String>(
                                     value: a,
-                                    child: Text(a),
+                                    child: Text(
+                                        a == 'todas' ? 'Todas las Áreas' : a),
                                   ))
                               .toList(),
                           (value) =>
                               setState(() => areaFiltro = value ?? 'todas'),
                         ),
-                      ],
+                      ),
+                      if (estadoFiltro != 'todas' || areaFiltro != 'todas')
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              estadoFiltro = 'todas';
+                              areaFiltro = 'todas';
+                            });
+                          },
+                          icon: const Icon(Icons.clear),
+                          label: const Text('Limpiar'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.border,
+                            foregroundColor: theme.textPrimary,
+                            elevation: 0,
+                          ),
+                        ),
+                    ],
+                  )
+                else
+                  Column(
+                    spacing: 12,
+                    children: [
+                      _buildFilterDropdown(
+                        theme,
+                        'Estado',
+                        estadoFiltro,
+                        ['todas', ...estados]
+                            .map((e) => DropdownMenuItem(
+                                  value: e,
+                                  child: Text(e),
+                                ))
+                            .toList(),
+                        (value) =>
+                            setState(() => estadoFiltro = value ?? 'todas'),
+                      ),
+                      _buildFilterDropdown(
+                        theme,
+                        'Área',
+                        areaFiltro,
+                        ['todas', ...areas]
+                            .map((a) => DropdownMenuItem(
+                                  value: a,
+                                  child: Text(a),
+                                ))
+                            .toList(),
+                        (value) =>
+                            setState(() => areaFiltro = value ?? 'todas'),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 16),
+                // Contador
+                Text(
+                  'Total: ${vacantesFiltradas.length} vacante(s)',
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: theme.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Contenido
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
+            child: vacantesFiltradas.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.work_outline,
+                            size: 64,
+                            color: theme.textDisabled,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No hay vacantes',
+                            style: GoogleFonts.inter(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: theme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  const SizedBox(height: 16),
-                  // Contador
+                  )
+                : ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: vacantesFiltradas.length,
+                    itemBuilder: (context, index) => VacanteCard(
+                      vacante: vacantesFiltradas[index],
+                      onRefresh: () => setState(() {}),
+                    ),
+                  ),
+          ),
+          // Estadísticas generales
+          if (vacanteProvider.vacantes.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 32),
                   Text(
-                    'Total: ${vacantesFiltradas.length} vacante(s)',
+                    'Resumen de Reclutamiento',
                     style: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: theme.textSecondary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: theme.textPrimary,
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  GridView.count(
+                    crossAxisCount: isMobile ? 2 : 4,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    childAspectRatio: 1.2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    children: [
+                      _buildStatCard(
+                        theme,
+                        Icons.work,
+                        'Vacantes Abiertas',
+                        vacanteProvider.vacantes
+                            .where((v) => v.estado == 'abierta')
+                            .length
+                            .toString(),
+                        theme.success,
+                      ),
+                      _buildStatCard(
+                        theme,
+                        Icons.hourglass_bottom,
+                        'En Proceso',
+                        vacanteProvider.vacantes
+                            .where((v) => v.estado == 'en_proceso')
+                            .length
+                            .toString(),
+                        theme.primary,
+                      ),
+                      _buildStatCard(
+                        theme,
+                        Icons.people,
+                        'Candidatos Totales',
+                        vacanteProvider.vacantes
+                            .fold<int>(
+                              0,
+                              (sum, v) => sum + v.candidatosTotal,
+                            )
+                            .toString(),
+                        theme.accent,
+                      ),
+                      _buildStatCard(
+                        theme,
+                        Icons.lock,
+                        'Vacantes Cerradas',
+                        vacanteProvider.vacantes
+                            .where((v) => v.estado == 'cerrada')
+                            .length
+                            .toString(),
+                        theme.error,
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            // Contenido
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
-              child: vacantesFiltradas.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.work_outline,
-                              size: 64,
-                              color: theme.textDisabled,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'No hay vacantes',
-                              style: GoogleFonts.inter(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                color: theme.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: vacantesFiltradas.length,
-                      itemBuilder: (context, index) => VacanteCard(
-                        vacante: vacantesFiltradas[index],
-                        onRefresh: () => setState(() {}),
-                      ),
-                    ),
-            ),
-            // Estadísticas generales
-            if (vacanteProvider.vacantes.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 32),
-                    Text(
-                      'Resumen de Reclutamiento',
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: theme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    GridView.count(
-                      crossAxisCount: isMobile ? 2 : 4,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      childAspectRatio: 1.2,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      children: [
-                        _buildStatCard(
-                          theme,
-                          Icons.work,
-                          'Vacantes Abiertas',
-                          vacanteProvider.vacantes
-                              .where((v) => v.estado == 'abierta')
-                              .length
-                              .toString(),
-                          theme.success,
-                        ),
-                        _buildStatCard(
-                          theme,
-                          Icons.hourglass_bottom,
-                          'En Proceso',
-                          vacanteProvider.vacantes
-                              .where((v) => v.estado == 'en_proceso')
-                              .length
-                              .toString(),
-                          theme.primary,
-                        ),
-                        _buildStatCard(
-                          theme,
-                          Icons.people,
-                          'Candidatos Totales',
-                          vacanteProvider.vacantes
-                              .fold<int>(
-                                0,
-                                (sum, v) => sum + v.candidatosTotal,
-                              )
-                              .toString(),
-                          theme.accent,
-                        ),
-                        _buildStatCard(
-                          theme,
-                          Icons.lock,
-                          'Vacantes Cerradas',
-                          vacanteProvider.vacantes
-                              .where((v) => v.estado == 'cerrada')
-                              .length
-                              .toString(),
-                          theme.error,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            SizedBox(height: isMobile ? 24 : 40),
-          ],
-        ),
+          SizedBox(height: isMobile ? 24 : 40),
+        ],
       ),
     );
   }
